@@ -1,0 +1,62 @@
+{
+  "name": "vexflow-engraving-check",
+  "version": "1.0.0",
+  "description": "Checks the SVG that VexFlow draws for engraving faults: ties lost in the staff lines, beams that float between them, slurs that cut through a beam. API and command line.",
+  "type": "module",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "vexflow-engraving-check": "bin/vexflow-engraving-check.js"
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "lib",
+    "bin",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "vexflow",
+    "music",
+    "notation",
+    "engraving",
+    "sheet-music",
+    "svg",
+    "lint",
+    "ties",
+    "beams",
+    "slurs",
+    "cli"
+  ],
+  "author": "Jeffrey Dick",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jeffrey-nz/vexflow-engraving-check.git"
+  },
+  "homepage": "https://github.com/jeffrey-nz/vexflow-engraving-check#readme",
+  "bugs": {
+    "url": "https://github.com/jeffrey-nz/vexflow-engraving-check/issues"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "1.2.1",
+    "jsdom": "26.1.0",
+    "vexflow": "5.12.0",
+    "vexflow4": "npm:vexflow@4.2.5",
+    "vexflow50": "npm:vexflow@5.0.0"
+  }
+}
