@@ -36,10 +36,19 @@ test('a fault exits 1; --list says where; --no-fail exits 0', () => {
   assert.equal(run(bad, '--no-fail').code, 0);
 });
 
-test('a warning is reported and does not fail', () => {
+test('a warning is reported and does not fail, unless --strict', () => {
   const r = run(warned);
   assert.equal(r.code, 0);
   assert.match(r.out, /beam-end-seat 1/);
+  assert.match(r.out, /PASSED/);
+  const strict = run(warned, '--strict');
+  assert.equal(strict.code, 1);
+  assert.match(strict.out, /FAILED: 0 errors, 1 warning/);
+  assert.equal(run(good, '--strict').code, 0);
+  assert.equal(run(warned, '--strict', '--no-fail').code, 0);
+  const json = run(warned, '--strict', '--json');
+  assert.equal(json.code, 1);
+  assert.equal(JSON.parse(json.out).status, 'failed');
 });
 
 test('no staves anywhere is never a pass, even with --no-fail', () => {

@@ -88,7 +88,7 @@ That is why they are warnings.
 ## The command line
 
 ```
-vexflow-engraving-check <files or folder> [--json] [--list] [--no-fail]
+vexflow-engraving-check <files or folder> [--json] [--list] [--strict] [--no-fail]
 ```
 
 A folder means every `.svg` file directly in it. You can give several files and folders.
@@ -97,11 +97,13 @@ A folder means every `.svg` file directly in it. You can give several files and 
 |---|---|
 | `--list` | Name every fault, with its place on the page in the SVG's units. |
 | `--json` | The whole result as JSON: `{ status, total, files }`. |
-| `--no-fail` | Exit 0 even when there are errors. |
+| `--strict` | Warnings fail the run too, not only errors. |
+| `--no-fail` | Exit 0 even when there are errors (or, with `--strict`, warnings). |
 | `--help` | Print the usage and do nothing else. |
 | `--version` | Print the version. |
 
-Exit codes: 0 no errors, 1 at least one error, 2 a usage mistake, a file that cannot be
+Exit codes: 0 no errors (and no warnings with `--strict`), 1 at least one error
+(or a warning with `--strict`), 2 a usage mistake, a file that cannot be
 read, or no staves in any of the files.
 
 A file in which no stave is found is never counted as passed. It is named as `not

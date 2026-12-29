@@ -4,23 +4,25 @@ import path from 'node:path';
 
 const USAGE = `vexflow-engraving-check: engraving faults in the SVG that VexFlow draws.
 
-  vexflow-engraving-check <files or folder> [--json] [--list] [--no-fail]
+  vexflow-engraving-check <files or folder> [--json] [--list] [--strict] [--no-fail]
 
 Give SVG files, or a folder (every .svg directly in it), or several of either.
 
 Options:
   --list       name every fault, with its place on the page
   --json       the whole result as JSON
+  --strict     warnings fail the run too, not only errors
   --no-fail    exit 0 even when there are faults
   -h, --help   this text, and nothing else
   --version
 
 Errors (they fail the run):  a tie's tips on a staff line, a staff line touching a tie's middle,
   a level beam inside a staff that touches no line, a slur that cuts through a beam.
-Warnings (they do not):      a tie through an augmentation dot, two ties a second apart curving
+Warnings (only with --strict): a tie through an augmentation dot, two ties a second apart curving
   the same way, a badly seated end of a sloped beam.
 
-Exit codes: 0 no errors, 1 at least one error, 2 usage, a file that cannot be read,
+Exit codes: 0 no errors (and no warnings with --strict), 1 at least one error
+(or a warning with --strict), 2 usage, a file that cannot be read,
 or no staves in any file (nothing was checked; --no-fail does not change this).`;
 
 const argv = process.argv.slice(2);
@@ -34,7 +36,7 @@ const die = (msg) => { console.error(`vexflow-engraving-check: ${msg}`); process
 
 const flags = new Set(), inputs = [];
 for (const a of argv) {
-  if (['--json', '--list', '--no-fail'].includes(a)) flags.add(a);
+  if (['--json', '--list', '--strict', '--no-fail'].includes(a)) flags.add(a);
   else if (a.startsWith('-')) die(`unknown option ${a} (--help)`);
   else inputs.push(a);
 }
@@ -66,7 +68,7 @@ const total = {
   staves: sum((r) => r.counts.staves), ties: sum((r) => r.counts.ties), beams: sum((r) => r.counts.beams), slurs: sum((r) => r.counts.slurs),
   errors: sum((r) => of(r, 'error')), warnings: sum((r) => of(r, 'warning')),
 };
-const status = !checked.length ? 'nothing-checked' : total.errors ? 'failed' : 'passed';
+const status = !checked.length ? 'nothing-checked' : total.errors || (flags.has('--strict') && total.warnings) ? 'failed' : 'passed';
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 if (flags.has('--json')) console.log(JSON.stringify({ status, total, files: results }, null, 2));
