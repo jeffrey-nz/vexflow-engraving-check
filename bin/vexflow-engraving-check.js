@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 import fs from 'node:fs';
 import path from 'node:path';
+import { text } from 'node:stream/consumers';
 
 const USAGE = `vexflow-engraving-check: engraving faults in the SVG that VexFlow draws.
 
   vexflow-engraving-check <files or folder> [--json] [--list] [--no-fail]
 
 Give SVG files, or a folder (every .svg directly in it), or several of either.
+Use - once to read one SVG page from standard input.
 
 Options:
   --list       name every fault, with its place on the page
@@ -35,13 +37,18 @@ const die = (msg) => { console.error(`vexflow-engraving-check: ${msg}`); process
 const flags = new Set(), inputs = [];
 for (const a of argv) {
   if (['--json', '--list', '--no-fail'].includes(a)) flags.add(a);
-  else if (a.startsWith('-')) die(`unknown option ${a} (--help)`);
+  else if (a !== '-' && a.startsWith('-')) die(`unknown option ${a} (--help)`);
   else inputs.push(a);
 }
 if (!inputs.length) { console.error(USAGE); process.exit(2); }
 
 const files = [];
 for (const input of inputs) {
+  if (input === '-') {
+    if (files.includes('-')) die('standard input (-) can only be given once');
+    files.push(input);
+    continue;
+  }
   let stat;
   try { stat = fs.statSync(input); } catch { die(`no such file or folder: ${input}`); }
   if (!stat.isDirectory()) { files.push(input); continue; }
@@ -52,11 +59,14 @@ for (const input of inputs) {
 
 const { checkPage } = await import('../index.js');
 
-const results = files.map((file) => {
+const results = [];
+for (const file of files) {
   let svg;
-  try { svg = fs.readFileSync(file, 'utf8'); } catch (e) { die(`cannot read ${file}: ${e.message}`); }
-  return { file, ...checkPage(svg) };
-});
+  try {
+    svg = file === '-' ? await text(process.stdin) : fs.readFileSync(file, 'utf8');
+  } catch (e) { die(`cannot read ${file}: ${e.message}`); }
+  results.push({ file, ...checkPage(svg) });
+}
 
 const checked = results.filter((r) => r.checked), skipped = results.length - checked.length;
 const sum = (f) => results.reduce((n, r) => n + f(r), 0);

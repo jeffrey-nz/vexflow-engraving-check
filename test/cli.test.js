@@ -21,6 +21,25 @@ const blank = save('blank/1.svg', empty(VF));
 
 const run = (...args) => { const r = spawnSync(process.execPath, [CLI, ...args], { encoding: 'utf8' }); return { code: r.status, out: r.stdout, err: r.stderr }; };
 
+test('- checks piped SVG in input order alongside files', () => {
+  const input = fs.readFileSync(bad);
+  const r = spawnSync(process.execPath, [CLI, good, '-', '--json'], { input, encoding: 'utf8' });
+  assert.equal(r.status, 1);
+  assert.equal(r.stderr, '');
+  const report = JSON.parse(r.stdout);
+  assert.deepEqual(report.files.map((f) => f.file), [good, '-']);
+  assert.equal(report.total.filesChecked, 2);
+  const fromDisk = JSON.parse(run(bad, '--json').out).files[0];
+  assert.deepEqual(report.files[1], { ...fromDisk, file: '-' });
+});
+
+test('empty standard input checks nothing, even with --no-fail', () => {
+  const r = spawnSync(process.execPath, [CLI, '-', '--no-fail'], { input: '', encoding: 'utf8' });
+  assert.equal(r.status, 2);
+  assert.match(r.stdout, /NOTHING CHECKED/);
+  assert.equal(r.stderr, '');
+});
+
 test('a clean page passes and says what was looked at', () => {
   const r = run(good);
   assert.equal(r.code, 0);
@@ -69,6 +88,7 @@ test('--help prints usage and does nothing else, whatever comes with it', () => 
 
 test('usage mistakes exit 2', () => {
   assert.equal(run().code, 2);
+  assert.match(run('-', '-').err, /only be given once/);
   assert.match(run('--strickt', good).err, /unknown option/);
   assert.match(run(path.join(dir, 'missing.svg')).err, /no such file/);
   assert.match(run(dir).err, /no \.svg files/);
