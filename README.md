@@ -92,6 +92,8 @@ vexflow-engraving-check <files or folder> [--json] [--list] [--strict] [--no-fai
 ```
 
 A folder means every `.svg` file directly in it. You can give several files and folders.
+Use `-` once to read one SVG page from standard input, for example
+`node draw.js | vexflow-engraving-check - --json`. The report names that page `-`.
 
 | Option | Meaning |
 |---|---|
