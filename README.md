@@ -18,7 +18,7 @@ Tested on SVG from VexFlow 5.12.0, 5.0.0 and 4.2.5.
 ## Quick start
 
 ```
-npm install --save-dev github:jeffrey-nz/vexflow-engraving-check
+npm install --save-dev vexflow-engraving-check
 ```
 
 Save your pages as `.svg` files, then:
